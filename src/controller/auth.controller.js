@@ -34,7 +34,7 @@ async function userRegisterController(req, res) {
     res.status(200).json({
         message: "User registered successfully!",
         data: {
-            id: user._id,
+            _id: user._id,
             email,
             name
         },

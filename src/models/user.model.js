@@ -1,5 +1,4 @@
 const mongoose = require("mongoose")
-const bcrypt = require("bcryptjs")
 
 const userSchema = new mongoose.Schema({
     email: {
@@ -31,7 +30,7 @@ const userSchema = new mongoose.Schema({
         type: String
     }
 }, {
-    timeStamps: true
+    timestamps: true
 })
 
 const userModel = mongoose.model("users", userSchema)
