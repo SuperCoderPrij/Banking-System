@@ -1,5 +1,6 @@
 const userModel = require("../models/user.model.js")
 const bcrypt = require("bcryptjs")
+const { sendRegistrationEmail } = require("../services/email.services.js")
 const { createAccessToken, createRefreshToken, verifyRefreshToken } = require("../utils/auth.util.js")
 
 async function userRegisterController(req, res) {
@@ -40,6 +41,8 @@ async function userRegisterController(req, res) {
         },
         accessToken
     })
+
+    await sendRegistrationEmail(user.email, user.name)
 }
 
 async function userLoginController(req, res) {
