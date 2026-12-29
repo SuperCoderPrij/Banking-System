@@ -42,4 +42,59 @@ async function userRegisterController(req, res) {
     })
 }
 
-module.exports = { userRegisterController }
+async function userLoginController(req, res) {
+    const { email, password } = req.body
+    const user = await userModel.findOne({ email }).select("+passwordHash")
+
+    if (!user) {
+        return res.status(404).json({
+            message: "Invalid credentials!"
+        })
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash)
+
+    if (!isPasswordValid) {
+        return res.status(400).json({
+            message: "Invalid credentials!"
+        })
+    }
+
+    const accessToken = await createAccessToken({ userId: user._id, role: user.role })
+    const refreshToken = await createRefreshToken({ userId: user._id, role: user.role })
+
+    res.cookie("refreshToken", refreshToken, { httpOnly: true })
+    await userModel.findByIdAndUpdate(user._id, { refreshToken })
+
+    res.status(200).json({
+        message: "Logged in successfully!",
+        data: {
+            _id: user._id,
+            email: user.email,
+            name: user.name,
+            role: user.role
+        },
+        accessToken
+    })
+}
+
+async function userGetMeController(req, res) {
+    const { userId, role } = req.user
+
+    const user = await userModel.findById(userId)
+
+    res.status(200).json({
+        message: "Current user fetched successfully!",
+        data: {
+            _id: user._id,
+            email: user.email,
+            name: user.name
+        }
+    })
+}
+
+module.exports = {
+    userRegisterController,
+    userLoginController,
+    userGetMeController
+}

@@ -31,4 +31,29 @@ const registerValidation = [
     }
 ]
 
-module.exports = {registerValidation}
+const loginValidation = [
+
+    body("email")
+        .exists().withMessage("Email is required.").bail()
+        .isString().withMessage("Email must be in string format.").bail()
+        .trim()
+        .isEmail().withMessage("Please enter correct email format."),
+
+    body("password")
+        .exists().withMessage("Password is required.").bail()
+        .isString().withMessage("Password must be in string format.").bail()
+        .trim()
+        .isLength({ min: 6 }).withMessage("Password length must be atleast 6 characters."),
+
+    (req, res, next) => {
+        const errors = validationResult(req)
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                errors: errors.array()
+            })
+        }
+        next()
+    }
+]
+
+module.exports = { registerValidation, loginValidation }

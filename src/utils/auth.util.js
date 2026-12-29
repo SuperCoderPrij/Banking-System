@@ -12,4 +12,8 @@ const createRefreshToken = async function ({ userId, role }) {
     return refreshToken
 }
 
-module.exports = { createAccessToken, createRefreshToken }
+const verifyAccessToken = async function (accessToken) {
+    return jwt.verify(accessToken, config.ACCESS_TOKEN_SECRET)
+}
+
+module.exports = { createAccessToken, createRefreshToken, verifyAccessToken }

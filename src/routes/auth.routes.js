@@ -1,11 +1,13 @@
 const express = require("express")
-const { userRegisterController } = require("../controller/auth.controller.js")
-const { registerValidation } = require("../validators/user.validate.js")
+const { userRegisterController, userLoginController, userGetMeController } = require("../controller/auth.controller.js")
+const { registerValidation, loginValidation } = require("../validators/user.validate.js")
+const { authMiddleware } = require("../middlewares/user.middleware.js")
 
 const router = express.Router()
 
 
 router.post("/register", registerValidation, userRegisterController)
-// router.post("/login")
+router.post("/login", loginValidation, userLoginController)
+router.get("/me", authMiddleware, userGetMeController)
 
 module.exports = router
