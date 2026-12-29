@@ -1,6 +1,6 @@
 const userModel = require("../models/user.model.js")
 const bcrypt = require("bcryptjs")
-const { createAccessToken, createRefreshToken } = require("../utils/auth.util.js")
+const { createAccessToken, createRefreshToken, verifyRefreshToken } = require("../utils/auth.util.js")
 
 async function userRegisterController(req, res) {
     const { email, name, password } = req.body
@@ -93,8 +93,48 @@ async function userGetMeController(req, res) {
     })
 }
 
+async function userRefreshApiController(req, res) {
+    const refreshToken = req.cookies.refreshToken
+
+    if (!refreshToken) {
+        return res.status(400).json({
+            error: "Refresh token required."
+        })
+    }
+
+    try {
+        const { userId, role } = verifyRefreshToken(refreshToken)
+
+        const user = await userModel.findById(userId)
+
+        if (refreshToken !== user.refreshToken) {
+            await userModel.findByIdAndUpdate(userId, { refreshToken: null })
+            return res.status(400).json({
+                error: "Refresh token mismatched."
+            })
+        }
+
+        const accessToken = await createAccessToken({ userId, role })
+        const newRefreshToken = await createRefreshToken({ userId, role })
+
+        await userModel.findByIdAndUpdate(user._id, { refreshToken: newRefreshToken })
+        res.cookie("refreshToken", newRefreshToken, { httpOnly: true })
+
+        return res.status(200).json({
+            message: "Token rotated successfully.",
+            accessToken
+        })
+
+    } catch (error) {
+        return res.status(400).json({
+            error: "Refresh token invalid or expired"
+        })
+    }
+}
+
 module.exports = {
     userRegisterController,
     userLoginController,
-    userGetMeController
+    userGetMeController,
+    userRefreshApiController
 }

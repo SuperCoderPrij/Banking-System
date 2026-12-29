@@ -16,4 +16,13 @@ const verifyAccessToken = async function (accessToken) {
     return jwt.verify(accessToken, config.ACCESS_TOKEN_SECRET)
 }
 
-module.exports = { createAccessToken, createRefreshToken, verifyAccessToken }
+const verifyRefreshToken = async function (refreshToken) {
+    return jwt.verify(refreshToken, config.REFRESH_TOKEN_SECRET)
+}
+
+module.exports = {
+    createAccessToken,
+    createRefreshToken,
+    verifyAccessToken,
+    verifyRefreshToken
+}
